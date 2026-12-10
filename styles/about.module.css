@@ -36,3 +36,9 @@
 .about button:hover{
     background-color: rgb(51, 51, 51);
 }
+
+@media screen and (max-width: 850px) {
+    .about {
+        max-width: 85vw;
+    }
+}

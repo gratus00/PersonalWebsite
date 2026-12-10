@@ -4,11 +4,17 @@
     padding-top: calc(40vh - 8rem);
     align-items: center;
     position: fixed;
+    inset: 0;
     background-color: rgb(0, 0, 0);
-    min-width: 100vw;
-    min-height: 120vh;
-    transition: 0.8s ease; 
-    z-index: 1;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.6s ease, visibility 0s linear 0.6s;
+    z-index: 997;
+}
+.menu.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.6s ease;
 }
 .menu a {
     padding: 3vh;
@@ -26,12 +32,12 @@
 
 @media screen and (min-width:850px)
 {
-    .sidebar-button {
+    .sidebar-button,
+    .menu {
         display: none;
     }
 }
 .sidebar-button {
-    display: static;
     position: fixed;
     right: 0;
     top: 0;

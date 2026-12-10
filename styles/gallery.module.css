@@ -1,8 +1,8 @@
 /* gallery.module.css */
 /* gallery.module.css */
 .image {
-    /* Other styles... */
     transition: transform 0.3s ease;
+    cursor: zoom-in;
   }
   
 .image:hover {
@@ -14,6 +14,7 @@ z-index: 10; /* Make sure the image is above other elements when scaled */
 .masonry {
     column-count: 2;
     column-gap: 1em;
+    padding: 0 1em;
   }
   
   @media (min-width: 768px) {

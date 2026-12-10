@@ -1,55 +1,66 @@
-import React, { Component } from 'react';
-import { Link as ScrollLink, animateScroll as scroll } from 'react-scroll';
+import React, { useState, useEffect } from 'react';
+import { Link as ScrollLink } from 'react-scroll';
 import NextLink from 'next/link';
+import { useRouter } from 'next/router';
 import styles from "../styles/sidebar.module.css";
-import Image from "next/image";
 
-class SideBar extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            xPosition: 100
+const sections = [
+    { id: "index-section", label: "Home", href: "/" },
+    { id: "about-section", label: "About", href: "/#about-section" },
+    { id: "projects-section", label: "Projects", href: "/#projects-section" },
+    { id: "contacts-section", label: "Contacts", href: "/#contacts-section" },
+];
+
+const SideBar = () => {
+    const [open, setOpen] = useState(false);
+    const { pathname } = useRouter();
+    const onHome = pathname === '/';
+
+    const close = () => setOpen(false);
+
+    // Stop the page behind the menu from scrolling while it is open,
+    // and close the menu if the window grows to the desktop layout.
+    useEffect(() => {
+        document.body.style.overflow = open ? 'hidden' : '';
+        const onResize = () => { if (window.innerWidth >= 850) setOpen(false); };
+        const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+        window.addEventListener('resize', onResize);
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('resize', onResize);
+            window.removeEventListener('keydown', onKey);
         };
-    }
+    }, [open]);
 
-    toggleSidebar = () => {
-        this.setState(prevState => ({
-            xPosition: prevState.xPosition === 100 ? 0 : 100
-        }));
-    }
-
-    render() {
-        const { xPosition } = this.state;
-        const routerPath = this.props.routerPath; // Assume this prop is passed from the parent component
-
-        return (
-            <div className={styles.sidebar}>
-                <button className={styles["sidebar-button"]} onClick={this.toggleSidebar}>
-                    <img src={"/Menu.png"} alt="Menu" />
-                </button>
-                <div className={styles.menu} style={{ transform: `translatex(${xPosition}vw)` }}>
-                    {routerPath === '/' ? (
-                        // Use ScrollLink for in-page navigation on the index page
-                        <>
-                            <ScrollLink to="index-section" smooth={true} duration={1500} offset={-50} className={styles.desktop} onClick={this.toggleSidebar}>Home</ScrollLink>
-                            <ScrollLink to="about-section" smooth={true} duration={1500} offset={-50} className={styles.desktop} onClick={this.toggleSidebar}>About</ScrollLink>
-                            <ScrollLink to="projects-section" smooth={true} duration={1500} offset={-50} className={styles.desktop} onClick={this.toggleSidebar}>Projects</ScrollLink>
-                            <ScrollLink to="contacts-section" smooth={true} duration={1500} offset={-50} className={styles.desktop} onClick={this.toggleSidebar}>Contacts</ScrollLink>
-                        </>
+    return (
+        <div className={styles.sidebar}>
+            <button
+                className={styles["sidebar-button"]}
+                onClick={() => setOpen(o => !o)}
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+            >
+                <img src="/Menu.png" alt="" />
+            </button>
+            <nav
+                className={`${styles.menu} ${open ? styles.open : ''}`}
+                aria-hidden={!open}
+                inert={!open}
+            >
+                {sections.map(({ id, label, href }) =>
+                    onHome ? (
+                        <ScrollLink key={id} to={id} href={href} smooth={true} duration={1200} offset={-60} onClick={close}>
+                            {label}
+                        </ScrollLink>
                     ) : (
-                        // Use NextLink for page transitions on other pages
-                        <>
-                            <NextLink href="/" className={styles.desktop} onClick={this.toggleSidebar}>Home</NextLink>
-                            <NextLink href="/#about-section" className={styles.desktop} onClick={this.toggleSidebar}>About</NextLink>
-                            <NextLink href="/#projects-section" className={styles.desktop} onClick={this.toggleSidebar}>Projects</NextLink>
-                            <NextLink href="/#contacts-section" className={styles.desktop} onClick={this.toggleSidebar}>Contacts</NextLink>
-                        </>
-                    )}
-                    <NextLink href="/Gallery" className={styles.desktop} onClick={this.toggleSidebar}>Gallery</NextLink>
-                </div>
-            </div>
-        );
-    }
-}
+                        <NextLink key={id} href={href} onClick={close}>{label}</NextLink>
+                    )
+                )}
+                <NextLink href="/Gallery" onClick={close}>Gallery</NextLink>
+            </nav>
+        </div>
+    );
+};
 
 export default SideBar;

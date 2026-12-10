@@ -1,61 +1,111 @@
-.contacts{
-    /* display: inline-block;*/
-    /* text-align: left;  */
+.contacts {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: left;
-    border: 2px solid white;
-    border-radius: 10px;
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-    padding-left: min(6rem, 5vw);
-    padding-right: min(6rem, 5vw);
-
-    max-width: min(46.75rem, 65vw);
-    margin-top: 7rem;
+    width: min(46.75rem, 85vw);
+    padding: 2.5rem min(3.5rem, 6vw);
+    margin-top: 5rem;
     margin-bottom: 5rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.3);
 }
 
-@media screen and (min-width:850px)
-{    
-    .contacts h2{
-        font-size: 1.5rem;
-    }
+.contacts h1 {
+    margin: 0 0 0.5rem;
 }
 
-@media screen and (max-width:850px)
-{
-    .contacts h2{
-        font-size: calc(1.0rem-1vw);
-    }
+.lead {
+    margin: 0 0 1.75rem;
+    color: rgb(210, 210, 210);
 }
 
-.contacts img{
-    margin-top: 1rem;
-    border-radius: 0;
-    height: 3rem;
-    width: 3rem;
-    
-    margin-right: min(7rem, 10vw);
+.links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.75rem;
 }
 
-.contacts a{
-    text-align: right;
+.links a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
     color: white;
-    margin-left: 0rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.contacts button{
+.links a:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.icon {
+    flex-shrink: 0;
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+}
+
+.icon img,
+.icon svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.label strong {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.label small {
+    font-size: 0.8rem;
+    color: rgb(180, 180, 180);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.resume {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.resume h2 {
+    margin: 0 0 1rem;
+}
+
+.resumeButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.resumeButtons button {
     border-radius: 10px;
 }
 
-.contacts button:active{
-    background-color: rgb(97, 97, 97);
-
-}
-
-.contacts button:hover{
+.resumeButtons button:hover {
     background-color: rgb(51, 51, 51);
 }
 
+.resumeButtons button:active {
+    background-color: rgb(97, 97, 97);
+}
+
+.links li:first-child {
+    grid-column: 1 / -1;
+}

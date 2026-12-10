@@ -6,8 +6,18 @@
     
 }
 
-.project div{
-    margin-bottom: 5rem; 
+.project > div{
+    margin-bottom: 2.5rem;
+    padding: 1.5rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.project > div:hover{
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: translateY(-2px);
 }
 
 .project span{
@@ -30,12 +40,23 @@
     margin-right: 1rem;
 }
 
-.project img{
-    height: 3rem;
-    width: 3rem;
-    margin-left: 1rem;
-    margin-top: 1rem;
-    
+.project .icons{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 1rem 0;
+}
+
+.project .icons img{
+    height: 2.5rem;
+    width: 2.5rem;
+    object-fit: contain;
+}
+
+.project .icons img.wide{
+    width: auto;
+    height: 2rem;
 }
 
 .project a:link {
@@ -59,3 +80,52 @@
 
 
 
+
+.project > div > span {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.project h2 .arrow {
+    font-size: 0.8em;
+    color: inherit;
+    margin-left: 0.15rem;
+    opacity: 0.7;
+}
+
+.project ul.tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 1rem 1rem;
+    padding: 0;
+}
+
+.project ul.tags li {
+    margin: 0;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    color: rgb(220, 220, 220);
+}
+
+.project ul {
+    list-style: disc;
+    margin-left: 3rem;
+    margin-right: 1rem;
+}
+
+.project li {
+    margin-bottom: 0.5rem;
+}
+
+@media screen and (max-width: 850px) {
+    .project {
+        max-width: 90vw;
+    }
+    .project > div {
+        padding: 1.25rem 0.5rem;
+    }
+}

@@ -1,40 +1,57 @@
 // pages/Gallery.jsx
 import fs from 'fs';
 import path from 'path';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Head from 'next/head';
 import NavBar from "../components/NavBar";
 import SideBar from "../components/SideBar";
+import Footer from "../components/Footer";
 import Image from 'next/image';
-import imageSize from 'image-size';
+import { imageSize } from 'image-size';
 import styles from '../styles/gallery.module.css';
 
-const Modal = ({ imgSrc, alt, onClose, width, height, thumbnailSrc }) => {
+const IMAGES_PER_LOAD = 12;
+
+const Modal = ({ image, onClose }) => {
     const [isLoaded, setIsLoaded] = useState(false);
 
-    if (!imgSrc || !thumbnailSrc) return null;
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            document.body.style.overflow = '';
+        };
+    }, [onClose]);
+
+    const imgStyle = { width: 'auto', height: 'auto' };
 
     return (
-        <div className={styles.modalOverlay} onClick={onClose}>
+        <div className={styles.modalOverlay} onClick={onClose} role="dialog" aria-modal="true">
             <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+                {/* Show the already-cached thumbnail until the large version arrives */}
                 {!isLoaded && (
-                    <Image 
-                        className={styles.modalImage} 
-                        src={thumbnailSrc} 
-                        alt={alt} 
-                        width={width} 
-                        height={height} 
-                        layout="responsive"
+                    <Image
+                        className={styles.modalImage}
+                        src={`/thumbnails/${image.fileName}`}
+                        alt=""
+                        width={image.width}
+                        height={image.height}
+                        sizes="95vw"
+                        style={imgStyle}
                     />
                 )}
-                <Image 
-                    className={styles.modalImage} 
-                    src={imgSrc} 
-                    alt={alt} 
-                    width={width} 
-                    height={height} 
-                    layout="responsive" 
+                <Image
+                    className={styles.modalImage}
+                    src={`/images/${image.fileName}`}
+                    alt="Film photo"
+                    width={image.width}
+                    height={image.height}
+                    sizes="95vw"
+                    quality={85}
                     onLoad={() => setIsLoaded(true)}
-                    style={{ display: isLoaded ? 'block' : 'none' }}
+                    style={{ ...imgStyle, display: isLoaded ? 'block' : 'none' }}
                 />
             </div>
         </div>
@@ -42,42 +59,34 @@ const Modal = ({ imgSrc, alt, onClose, width, height, thumbnailSrc }) => {
 };
 
 const Gallery = ({ imagePaths }) => {
-    const [focusedImg, setFocusedImg] = useState(null);
-    const [focusedThumbnail, setFocusedThumbnail] = useState(null);
-    const [modalImgDimensions, setModalImgDimensions] = useState({ width: 0, height: 0 });
-    const [visibleImages, setVisibleImages] = useState([]);
-    const [lastImageIndex, setLastImageIndex] = useState(0);
+    const [focused, setFocused] = useState(null);
+    const [visibleCount, setVisibleCount] = useState(IMAGES_PER_LOAD);
+    const sentinelRef = useRef(null);
 
-    const imagesPerLoad = 10; // Number of images to load per "batch"
-
-    const loadMoreImages = useCallback(() => {
-        const newLastIndex = Math.min(lastImageIndex + imagesPerLoad, imagePaths.length);
-        const newImages = imagePaths.slice(lastImageIndex, newLastIndex);
-        setVisibleImages((prevImages) => [...prevImages, ...newImages]);
-        setLastImageIndex(newLastIndex);
-    }, [lastImageIndex, imagePaths]);
-
+    // Reveal the next batch only when the bottom of the grid scrolls near the viewport.
     useEffect(() => {
-        loadMoreImages();
-
-        const handleScroll = () => {
-            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-                loadMoreImages();
+        const sentinel = sentinelRef.current;
+        if (!sentinel || visibleCount >= imagePaths.length) return;
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                setVisibleCount((count) => Math.min(count + IMAGES_PER_LOAD, imagePaths.length));
             }
-        };
+        }, { rootMargin: '600px' });
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [visibleCount, imagePaths.length]);
 
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [loadMoreImages]);
-
-    const handleImageClick = (imgPath, thumbnailPath, width, height) => {
-        setFocusedImg(imgPath);
-        setFocusedThumbnail(thumbnailPath);
-        setModalImgDimensions({ width, height });
-    };
+    const closeModal = useCallback(() => setFocused(null), []);
 
     return (
         <>
+            <Head>
+                <title>Gallery | Shakir Abdullayev</title>
+                <meta name="description" content="Film photography by Shakir Abdullayev, unfiltered and unedited." />
+                <meta property="og:title" content="Gallery | Shakir Abdullayev" />
+                <meta property="og:description" content="Film photography by Shakir Abdullayev, unfiltered and unedited." />
+                <meta property="og:image" content="https://abdullayev.dev/metaimage.png" />
+            </Head>
             <NavBar />
             <SideBar />
             <header className={styles.galleryHeader}>
@@ -86,44 +95,40 @@ const Gallery = ({ imagePaths }) => {
             </header>
 
             <div className={styles.masonry}>
-                {visibleImages.map((image, index) => (
-                    <div key={`image-${index}-${image.fileName}`} className={styles.gridItem}>
+                {imagePaths.slice(0, visibleCount).map((image, index) => (
+                    <div key={image.fileName} className={styles.gridItem}>
                         <Image
                             className={styles.image}
                             src={`/thumbnails/${image.fileName}`}
-                            alt={`Image ${index}`}
-                            width={image.width / 2}
-                            height={image.height / 2}
-                            onClick={() => handleImageClick(`/images/${image.fileName}`, `/thumbnails/${image.fileName}`, image.width, image.height)}
+                            alt={`Film photo ${index + 1}`}
+                            width={image.width}
+                            height={image.height}
+                            sizes="(min-width: 768px) 25vw, 50vw"
+                            priority={index < 4}
+                            onClick={() => setFocused(image)}
                         />
                     </div>
                 ))}
             </div>
+            <div ref={sentinelRef} aria-hidden="true" />
+            {visibleCount >= imagePaths.length && <Footer />}
 
-            {focusedImg && (
-                <Modal
-                    imgSrc={focusedImg}
-                    thumbnailSrc={focusedThumbnail}
-                    alt="Focused Image"
-                    onClose={() => setFocusedImg(null)}
-                    width={modalImgDimensions.width}
-                    height={modalImgDimensions.height}
-                />
-            )}
+            {focused && <Modal key={focused.fileName} image={focused} onClose={closeModal} />}
         </>
     );
 };
 
 export async function getStaticProps() {
     const imagesDirectory = path.join(process.cwd(), 'public/images');
-    const imageFiles = fs.readdirSync(imagesDirectory);
+    const imageFiles = fs.readdirSync(imagesDirectory).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
 
     const imagesWithDimensions = imageFiles.reduce((acc, fileName) => {
         try {
-            const dimensions = imageSize(path.join(imagesDirectory, fileName));
+            const dimensions = imageSize(fs.readFileSync(path.join(imagesDirectory, fileName)));
             acc.push({
                 fileName,
-                ...dimensions,
+                width: dimensions.width,
+                height: dimensions.height,
             });
         } catch (error) {
             console.error(`Error processing ${fileName}: ${error.message}`);
