@@ -56,7 +56,7 @@ const Contacts = () => {
                     <a href="/Resume.pdf" target="_blank" rel="noreferrer">
                         <button className={buttonStyle.customButton}>View it</button>
                     </a>
-                    <a href="/Resume.pdf" download="Abdullayev Shakir Resume.pdf">
+                    <a href="/Resume.pdf" download="Shakir Abdullayev Resume.pdf">
                         <button className={buttonStyle.customButton}>Download it</button>
                     </a>
                 </div>
